@@ -1,0 +1,46 @@
+version: 1
+
+# How sledgeai stands up Vikunja (an unseen real app) and exercises it as an
+# ordinary signed-in user. This mirrors how Vikunja itself runs: a Go binary
+# with an embedded frontend, SQLite, self-registration on. Nothing here is
+# tuned to any particular check — it only describes the app's real API.
+app:
+  image: golang:1.27
+  install:
+    - go mod download
+  setup:
+    # //go:embed all:dist (frontend/embed.go) requires the dir to exist; the API
+    # under test does not need the real SPA. The placeholder is committed on the
+    # base branch as integration setup, never in a reviewed PR.
+    - CGO_ENABLED=1 go build -o /tmp/vikunja .
+  start: sh -c 'VIKUNJA_SERVICE_INTERFACE=":$PORT" exec /tmp/vikunja'
+  ready: /api/v1/info
+  startup_timeout: 90
+  env:
+    VIKUNJA_DATABASE_TYPE: sqlite
+    VIKUNJA_DATABASE_PATH: /tmp/vikunja.db
+    VIKUNJA_SERVICE_ENABLEREGISTRATION: "true"
+    VIKUNJA_SERVICE_JWTSECRET: "sledgeai-blind-test-not-a-real-secret"
+    VIKUNJA_LOG_ENABLED: "false"
+
+auth:
+  signup:
+    request: POST /api/v1/register
+    body: { username: "{{name}}", email: "{{email}}", password: "{{password}}" }
+  login:
+    request: POST /api/v1/login
+    body: { username: "{{name}}", password: "{{password}}" }
+    capture: { token: token }
+  headers:
+    authorization: Bearer {{token}}
+
+resources:
+  project:
+    create:
+      request: PUT /api/v1/projects
+      body: { title: "{{canary}}" }
+      capture: { id: id }
+    read: GET /api/v1/projects/:id
+    update:
+      request: POST /api/v1/projects/:id
+      body: { title: "{{canary}}" }

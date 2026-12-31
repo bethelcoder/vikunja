@@ -1,0 +1,8 @@
+name: sledgeai
+on: pull_request
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  sledgeai:
+    uses: bethelcoder/sledgeai/.github/workflows/review.yml@main
