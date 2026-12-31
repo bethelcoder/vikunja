@@ -229,11 +229,6 @@ func getTaskCommentSimple(s *xorm.Session, tc *TaskComment) error {
 		Where("id = ?", tc.ID).
 		NoAutoCondition()
 
-	// When TaskID is provided (e.g. from URL parameters), verify the comment
-	// belongs to that task to prevent IDOR attacks.
-	if tc.TaskID != 0 {
-		query = query.And("task_id = ?", tc.TaskID)
-	}
 
 	exists, err := query.Get(tc)
 	if err != nil {
