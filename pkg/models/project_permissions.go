@@ -162,9 +162,8 @@ func checkReadPermissionsForProjects(s *xorm.Session, a web.Auth, projectIDs []i
 	}
 
 	for _, projectID := range projectIDsWithRow {
-		permission := &projectReadPermission{project: projects[projectID]}
+		permission := &projectReadPermission{project: projects[projectID], canRead: true}
 		if pp, has := projectPermissions[projectID]; has {
-			permission.canRead = true
 			permission.maxPermission = int(pp)
 		}
 		permissions[projectID] = permission
