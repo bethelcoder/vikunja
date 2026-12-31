@@ -190,7 +190,7 @@ func requireProjectsByIDs(s *xorm.Session, projectIDs []int64) (map[int64]*Proje
 	return projects, nil
 }
 
-// CanRead checks if a user has read access to a project
+// CanRead checks if a user has read access to a project (owner, shared, or instance admin).
 func (p *Project) CanRead(s *xorm.Session, a web.Auth) (bool, int, error) {
 	permissions, err := checkReadPermissionsForProjects(s, a, []int64{p.ID})
 	if IsErrProjectDoesNotExist(err) {
